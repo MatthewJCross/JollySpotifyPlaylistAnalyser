@@ -1,0 +1,185 @@
+<Window x:Class="JollySpotifyPlaylistAnalyser.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="JollySpotifyPlaylistAnalyser" Width="1200" Height="760" MinWidth="800" MinHeight="500" Background="#10151C" Foreground="#E5EDF5" FontFamily="Segoe UI" WindowStyle="None" Icon="Resources/App.ico">
+
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="42" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0"/>
+    </WindowChrome.WindowChrome>
+
+    <Window.CommandBindings>
+        <CommandBinding Command="{x:Static SystemCommands.CloseWindowCommand}" CanExecute="CommandBinding_CanExecute" Executed="CommandBinding_Executed_Close"/>
+        <CommandBinding Command="{x:Static SystemCommands.MaximizeWindowCommand}" CanExecute="CommandBinding_CanExecute" Executed="CommandBinding_Executed_Maximize"/>
+        <CommandBinding Command="{x:Static SystemCommands.MinimizeWindowCommand}" CanExecute="CommandBinding_CanExecute" Executed="CommandBinding_Executed_Minimize"/>
+        <CommandBinding Command="{x:Static SystemCommands.RestoreWindowCommand}" CanExecute="CommandBinding_CanExecute" Executed="CommandBinding_Executed_Restore"/>
+    </Window.CommandBindings>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="42"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="28"/>
+        </Grid.RowDefinitions>
+
+        <!-- Title bar -->
+        <Border Grid.Row="0" Background="{StaticResource PanelBrush}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Branding -->
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,16,0">
+                    <Image Source="/Resources/App.ico" Width="34" Height="34" Margin="4,4,8,4"/>
+                    <TextBlock FontSize="20" FontWeight="SemiBold" Foreground="#50FF78" VerticalAlignment="Center">
+                        <Run Text="Jolly" Foreground="#60E6A0"/>
+                        <Run Text="Spotify" Foreground="#73A7FF"/>
+                        <Run Text="Playlist" Foreground="#FFD166"/>
+                        <Run Text="Analyser" Foreground="#FF7777"/>
+                    </TextBlock>
+                </StackPanel>
+
+                <!-- Window controls -->
+                <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <Button Style="{StaticResource MinimizeButtonStyle}" WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="Minimize" Command="{x:Static SystemCommands.MinimizeWindowCommand}"/>
+                    <Button x:Name="RestoreButton" Visibility="Collapsed" Style="{StaticResource RestoreButtonStyle}" Command="{x:Static SystemCommands.RestoreWindowCommand}" WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="Restore"/>
+                    <Button x:Name="MaximizeButton" Visibility="Visible" Style="{StaticResource MaximizeButtonStyle}" Command="{x:Static SystemCommands.MaximizeWindowCommand}" WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="Maximize"/>
+                    <Button Style="{StaticResource CloseButtonStyle}" WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="Close" Command="{x:Static SystemCommands.CloseWindowCommand}"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Menu bar -->
+        <Border Grid.Row="1" Background="{StaticResource PanelBrush}" BorderBrush="#30404E" BorderThickness="0,0,0,1">
+            <Menu Background="Transparent" Foreground="#E5EDF5">
+                <MenuItem Header="_File">
+                    <MenuItem Header="_Connect / Refresh" Click="Connect"/>
+                    <MenuItem Header="_Export CSV" Click="Export"/>
+                    <Separator/>
+                    <MenuItem Header="E_xit" Command="{x:Static SystemCommands.CloseWindowCommand}"/>
+                </MenuItem>
+
+                <MenuItem Header="_Scan">
+                    <MenuItem Header="_Selected playlist" Click="ScanSelected"/>
+                    <MenuItem Header="_All playlists" Click="ScanAll"/>
+                </MenuItem>
+
+                <MenuItem Header="_Help">
+                    <MenuItem Header="_About" Click="About"/>
+                </MenuItem>
+            </Menu>
+        </Border>
+
+        <!-- Main application content -->
+        <Border Grid.Row="2" Background="#10151C" Margin="8">
+            <Grid x:Name="MainContent">
+                <DockPanel Margin="8">
+                    <StackPanel DockPanel.Dock="Top">
+                        <WrapPanel VerticalAlignment="Center">
+                            <TextBlock Text="Client ID" VerticalAlignment="Center" Margin="4" />
+                            <TextBox x:Name="ClientId" Width="290" Margin="4" VerticalContentAlignment="Center" />
+                            <Button Content="Connect / Refresh" Click="Connect" />
+                            <Button Content="Scan selected" Click="ScanSelected" />
+                            <Button Content="Scan all" Click="ScanAll" />
+                            <Button Content="Export CSV" Click="Export" />
+                            <Button Content="Remove Selected" Click="RemoveSelected" />
+                            <Button Content="Open in Spotify" Click="OpenTrack" />
+                        </WrapPanel>
+                        <Border Background="{StaticResource PanelBrush}" Padding="12" Margin="4,8">
+                            <UniformGrid Columns="3">
+                                <StackPanel>
+                                    <TextBlock Text="Total tracks" />
+                                    <TextBlock x:Name="TrackCount" Text="—" FontSize="24" Foreground="#60E6A0" />
+                                </StackPanel>
+                                <StackPanel>
+                                    <TextBlock Text="Total playing time" />
+                                    <TextBlock x:Name="TotalTime" Text="—" FontSize="24" Foreground="#73A7FF" />
+                                </StackPanel>
+                                <StackPanel>
+                                    <TextBlock Text="Distinct artists" />
+                                    <TextBlock x:Name="ArtistCount" Text="—" FontSize="24" Foreground="#FFD166" />
+                                </StackPanel>
+                            </UniformGrid>
+                        </Border>
+                        <CheckBox x:Name="ExactOnly" Content="Exact Spotify ID only" IsChecked="True" Click="FilterChanged" Margin="4,4" />
+                        <CheckBox x:Name="Possible" Content="Include possible matches by song and artist" IsChecked="False" Margin="4,10" Click="FilterChanged" />
+                        <WrapPanel Margin="4,0,4,8" VerticalAlignment="Center">
+                            <CheckBox x:Name="ShowWhole" Content="Show whole playlist" Click="WholeChanged" VerticalAlignment="Center" Margin="0,0,16,0" />
+                            <Button Content="Clear selection" Click="ClearSelection" />
+                            <TextBlock x:Name="SelectionCount" Text="0 selected for removal" Foreground="#FFD166" VerticalAlignment="Center" Margin="12,0" />
+                        </WrapPanel>
+                        <CheckBox x:Name="Across" Content="Include matches across playlists" Margin="4,4,4,12" Click="FilterChanged" />
+                    </StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="260" />
+                            <ColumnDefinition Width="8" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <ListBox x:Name="Playlists" DisplayMemberPath="Name" SelectionChanged="PlaylistChanged" />
+                        <GridSplitter Grid.Column="1" Width="8" HorizontalAlignment="Stretch" />
+                        <DataGrid x:Name="Results" Grid.Column="2" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False">
+                            <DataGrid.RowStyle>
+                                <Style TargetType="DataGridRow" BasedOn="{StaticResource {x:Type DataGridRow}}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Recommendation}" Value="Keep / review">
+                                            <Setter Property="Background" Value="#20382F" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Recommendation}" Value="Remove in Spotify">
+                                            <Setter Property="Background" Value="#403521" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Selected}" Value="True">
+                                            <Setter Property="Background" Value="#482B30" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </DataGrid.RowStyle>
+                            <DataGrid.Columns>
+                                <DataGridTemplateColumn Header="Remove" Width="70">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <CheckBox HorizontalAlignment="Center" IsChecked="{Binding Selected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTextColumn Header="Group" Binding="{Binding GroupLabel}" Width="65" />
+                                <DataGridTextColumn Header="Copies" Binding="{Binding Copies}" Width="60" />
+                                <DataGridTextColumn Header="Date Added" Binding="{Binding AddedAt, StringFormat=dd/MM/yyyy HH:mm, TargetNullValue=Unknown}" SortMemberPath="AddedAt" Width="145" />
+                                <DataGridTextColumn Header="Recommendation" Binding="{Binding Recommendation}" Width="135" />
+                                <DataGridTextColumn Header="Match Reason" Binding="{Binding Match}" Width="145" />
+                                <DataGridTextColumn Header="Playlist" Binding="{Binding Playlist}" Width="130" />
+                                <DataGridTextColumn Header="Position" Binding="{Binding Position}" Width="65" />
+                                <DataGridTextColumn Header="Track" Binding="{Binding Name}" Width="*" />
+                                <DataGridTextColumn Header="Artist" Binding="{Binding Artist}" Width="*" />
+                                <DataGridTextColumn Header="Album" Binding="{Binding Album}" Width="*" />
+                                <DataGridTextColumn Header="Duration" Binding="{Binding Duration}" Width="80" />
+                                <DataGridTextColumn Header="Spotify ID" Binding="{Binding TrackId}" Width="180" />
+                                <DataGridTextColumn Header="ISRC" Binding="{Binding Isrc}" Width="130" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Grid>
+                </DockPanel>
+            </Grid>
+        </Border>
+
+        <!-- Status bar -->
+        <Border Grid.Row="3" Background="{StaticResource PanelBrush}" BorderBrush="#30404E" BorderThickness="0,1,0,0">
+            <Grid Margin="10,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Ellipse Width="8" Height="8" Fill="#50FF78" Margin="0,0,8,0"/>
+                    <TextBlock x:Name="StatusText" Text="Enter your Spotify developer Client ID to connect." VerticalAlignment="Center"/>
+                </StackPanel>
+
+                <TextBlock Grid.Column="1" Text="Version 1.8.0" Foreground="#90A4B8" VerticalAlignment="Center"/>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

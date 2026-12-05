@@ -1,0 +1,47 @@
+<Window x:Class="JollySpotifyPlaylistAnalyser.AboutWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="About JollySpotifyPlaylistAnalyser"
+        Width="580" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        WindowStyle="None" Background="#10151C" Foreground="#E5EDF5"
+        FontFamily="Segoe UI" Icon="Resources/App.ico">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="42" ResizeBorderThickness="0" GlassFrameThickness="0" CornerRadius="0"/>
+    </WindowChrome.WindowChrome>
+    <Border BorderBrush="#30404E" BorderThickness="1">
+        <StackPanel>
+            <Grid Height="42" Background="{StaticResource PanelBrush}">
+                <TextBlock Text="About this application" Margin="16,0" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                <Button HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource CloseButtonStyle}" WindowChrome.IsHitTestVisibleInChrome="True" Click="Close_Click" ToolTip="Close"/>
+            </Grid>
+            <StackPanel Margin="24,22,24,20">
+                <StackPanel Orientation="Horizontal">
+                    <Image Source="/Resources/App.ico" Width="76" Height="76" Margin="0,0,16,0"/>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock FontSize="24" FontWeight="Bold">
+                            <Run Text="Jolly" Foreground="#60E6A0"/><Run Text="Spotify" Foreground="#73A7FF"/><Run Text="Playlist" Foreground="#FFD166"/><Run Text="Analyser" Foreground="#FF7777"/>
+                        </TextBlock>
+                        <TextBlock x:Name="VersionText" Foreground="#90A4B8" Margin="0,5,0,0"/>
+                        <TextBlock Text="Find duplicates. Keep your playlists organised." Margin="0,5,0,0"/>
+                    </StackPanel>
+                </StackPanel>
+                <Border Height="1" Background="#30404E" Margin="0,22,0,18"/>
+                <TextBlock Text="ABOUT" Foreground="#60E6A0" FontWeight="SemiBold"/>
+                <TextBlock Text="A desktop utility for analysing Spotify playlists, identifying repeated recordings and reviewing duplicate tracks before removing them." TextWrapping="Wrap" Margin="0,8,0,16" LineHeight="22"/>
+                <Border Background="{StaticResource PanelBrush}" BorderBrush="#30404E" BorderThickness="1" CornerRadius="6" Padding="14">
+                    <StackPanel>
+                        <TextBlock Text="Key features" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                        <TextBlock Text="•  Track ID, ISRC and title/artist matching" Margin="0,3"/>
+                        <TextBlock Text="•  Single and cross-playlist analysis" Margin="0,3"/>
+                        <TextBlock Text="•  Date added, selective removal and CSV export" Margin="0,3"/>
+                    </StackPanel>
+                </Border>
+                <TextBlock Text="Developed by Matthew Cross MSc" FontWeight="SemiBold" Margin="0,20,0,4"/>
+                <TextBlock Text="Jolly application suite  •  C# / WPF / .NET 10 / x64" Foreground="#90A4B8"/>
+                <TextBlock Text="Independent application using the Spotify Web API. Not affiliated with or endorsed by Spotify. Removal requires confirmation and is subject to Spotify API limitations." TextWrapping="Wrap" Foreground="#90A4B8" FontSize="12" Margin="0,14,0,16"/>
+                <Button Content="Close" Width="100" HorizontalAlignment="Right" IsDefault="True" IsCancel="True"/>
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</Window>
